@@ -17,7 +17,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable()) // Sử dụng lambda để tắt CSRF
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/register", "/login").permitAll() // Cho phép truy cập mà không cần xác thực
+                        .requestMatchers("/register", "/login","/api/**").permitAll() // Cho phép truy cập mà không cần xác thực
                         .anyRequest().authenticated() // Yêu cầu xác thực cho các yêu cầu khác
                 )
                 .sessionManagement(session -> session

@@ -8,8 +8,8 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.managelibary.model.User;
 import org.springframework.stereotype.Component;
 
-import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -19,10 +19,9 @@ public class JwtUtil {
     public long refreshTokenValidity = 86400000; // 24 giờ
 
     public String generateAccessToken(User user) {
-        String[] rolesArray = user.getRoles().toArray(new String[0]);
         return JWT.create()
                 .withSubject(user.getUsername())
-                .withClaim("roles", Arrays.toString(rolesArray))
+                .withArrayClaim("roles", user.getRoles().toArray(new String[0])) // Lưu dưới dạng mảng
                 .withClaim("email", user.getEmail())
                 .withIssuedAt(new Date())
                 .withExpiresAt(new Date(System.currentTimeMillis() + accessTokenValidity))
@@ -59,14 +58,14 @@ public class JwtUtil {
         }
     }
 
-    public String[] getRolesFromToken(String token) {
+    public List<String> getRolesFromToken(String token) {
         try {
             JWTVerifier verifier = JWT.require(algorithm).build();
             DecodedJWT jwt = verifier.verify(token);
-            return jwt.getClaim("roles").asArray(String.class);
+            return jwt.getClaim("roles").asList(String.class);
         } catch (JWTVerificationException e) {
             System.err.println("Invalid JWT Token in getRolesFromToken: " + e.getMessage());
-            return new String[0];
+            return List.of();
         }
     }
 
